@@ -1,0 +1,19 @@
+[
+  {
+    "username": "admin",
+    "role": "admin",
+    "password": {
+      "salt": "b1ee964c864051b90bc7d5f6a9bd13a8",
+      "hash": "e02f17a2de230de4070586168bc24bf28d18200dd8ee5de72c6d8bab83ae45a838a32b3357769ecac8d25536e770807fbcebd8c6595ba68e7acdc82065d6c236"
+    }
+  },
+  {
+    "username": "viewer_reset",
+    "role": "viewer",
+    "createdAt": "2026-03-18T19:49:47.214Z",
+    "password": {
+      "salt": "110f12cf02638fc3dc8789ca368093b4",
+      "hash": "32f9add8693c5f661710d8cbaae0169f0eb60fb82a8fa043f8971d08eef96934286af1f5aaf04136364fda2d3137677fb43fcd46115301baf44c7da5da48d2f8"
+    }
+  }
+]

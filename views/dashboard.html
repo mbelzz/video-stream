@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SATRIA UPLOADER</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js"></script>
+    <style>
+        :root { --neon-purple:#bc13fe; --neon-cyan:#05ffa1; --neon-red:#ff3131; --dark-bg:#0b0e14; --card-bg:#1a1e26; }
+        body { background:var(--dark-bg); color:#e0e0e0; font-family:'Rajdhani',sans-serif; }
+        h2,h4,h5 { font-family:'Orbitron',sans-serif; text-transform:uppercase; letter-spacing:2px; color:#fff; }
+        .card { background:var(--card-bg); border:1px solid var(--neon-purple); border-radius:10px; box-shadow:0 0 15px rgba(188,19,254,.3); }
+        .gaming-title { color:var(--neon-cyan); text-shadow:0 0 10px var(--neon-cyan); }
+        .btn-gaming { background:transparent; border:2px solid var(--neon-cyan); color:var(--neon-cyan); font-weight:bold; transition:.3s; }
+        .btn-gaming:hover,.btn-gaming.active { background:var(--neon-cyan); color:#000; box-shadow:0 0 20px var(--neon-cyan); }
+        .btn-logout { border-color:#f87171; color:#fca5a5; }
+        .btn-logout:hover { background:#f87171; color:#111827; box-shadow:0 0 20px rgba(248,113,113,.45); }
+        .section-panel { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:18px; }
+        .nav-strip { display:flex; gap:10px; flex-wrap:wrap; }
+        .hidden { display:none !important; }
+        .meta-chip,.role-badge { border:1px solid rgba(125,211,252,.3); border-radius:999px; color:#7dd3fc; padding:6px 12px; font-size:.82rem; }
+        .role-badge { padding:4px 10px; font-size:.75rem; text-transform:uppercase; }
+        .small-note { font-size:.85rem; color:#94a3b8; }
+        .form-control,.form-select { background:#111; border:1px solid #444; color:#fff; }
+        .form-control:focus,.form-select:focus { background:#111; border-color:var(--neon-purple); color:#fff; box-shadow:none; }
+        .form-select option { color:#fff; background:#111; }
+        .progress { background:#333; height:30px; border-radius:5px; overflow:hidden; }
+        .progress-bar { background:linear-gradient(90deg,var(--neon-purple),var(--neon-cyan)); box-shadow:0 0 15px var(--neon-cyan); font-weight:bold; color:#000; }
+        #progressContainer { display:none; margin-top:20px; }
+        .list-group-item { background:rgba(255,255,255,.05); border-color:#333; color:#ccc; margin-bottom:5px; border-radius:5px !important; }
+        .list-group-item:hover { background:rgba(188,19,254,.1); }
+        .badge-btn { text-decoration:none; padding:5px 10px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; transition:.3s; border:0; }
+        .badge-download { background:var(--neon-purple); color:#fff; }
+        .badge-play { background:var(--neon-cyan); color:#000; }
+        .badge-delete { background:var(--neon-red); color:#fff; }
+        .badge-btn:hover { filter:brightness(1.2); transform:scale(1.05); color:#fff; }
+        #mediaPlayerContainer { display:none; margin-top:20px; border-top:1px dashed var(--neon-cyan); padding-top:20px; }
+        audio { width:100%; filter:invert(100%) hue-rotate(180deg) brightness(1.5); }
+        .player-wrapper { border:2px solid var(--neon-purple); border-radius:10px; overflow:hidden; box-shadow:0 0 25px rgba(188,19,254,.4); background:#000; }
+        .panel-message { display:none; }
+        .user-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(148,163,184,.12); }
+        .user-row:last-child { border-bottom:0; }
+        .danger-link { background:transparent; border:1px solid rgba(248,113,113,.5); color:#fca5a5; border-radius:8px; padding:6px 10px; }
+        .danger-link:hover { background:rgba(248,113,113,.12); }
+        .action-link { background:transparent; border:1px solid rgba(5,255,161,.35); color:#86efac; border-radius:8px; padding:6px 10px; }
+        .action-link:hover { background:rgba(5,255,161,.12); }
+        .inline-reset {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px dashed rgba(5,255,161,.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                        <div>
+                            <h2 class="mb-2 gaming-title">SATRIA UPLOADER</h2>
+                            <p class="text-muted small mb-0">SYSTEM STATUS: <span class="text-success">ONLINE</span></p>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap justify-content-end">
+                            <span class="meta-chip" id="userBadge">Loading user...</span>
+                            <button class="btn btn-gaming btn-logout" id="logoutBtn" type="button">Logout</button>
+                        </div>
+                    </div>
+
+                    <div class="nav-strip mt-4">
+                        <button class="btn btn-gaming active" type="button" data-section="storageSection">Storage</button>
+                        <button class="btn btn-gaming" type="button" data-section="passwordSection">Password</button>
+                        <button class="btn btn-gaming" type="button" data-section="usersSection" id="usersTab">Users</button>
+                    </div>
+
+                    <section id="storageSection" class="section-panel mt-4">
+                        <div id="uploadSection" class="mb-3">
+                            <label class="form-label text-muted">UPLOAD VIDEO FRAGMENT:</label>
+                            <input class="form-control" type="file" id="fileInput" accept="video/*">
+                        </div>
+                        <button class="btn btn-gaming w-100 mb-2" id="uploadBtn" onclick="startUpload()">EXECUTE VIDEO UPLOAD</button>
+                        <div id="progressContainer">
+                            <div class="progress mb-2">
+                                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width:0%;">0%</div>
+                            </div>
+                            <p id="statusLabel" class="text-center small text-info">ANALYZING BYTES...</p>
+                        </div>
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4 class="m-0">ARCHIVED DATA</h4>
+                                <input type="text" id="searchInput" class="form-control form-control-sm w-50 bg-black border-secondary text-white" placeholder="Cari file..." onkeyup="filterFiles()">
+                            </div>
+                            <ul id="fileList" class="list-group list-group-flush mb-3">
+                                <li class="list-group-item text-muted text-center">Scanning for fragments...</li>
+                            </ul>
+                            <div id="mediaPlayerContainer">
+                                <p class="text-center small gaming-title mb-2" id="playingTitle">STREAMING: NONE</p>
+                                <audio id="audioElement" controls class="d-none"></audio>
+                                <div id="videoWrapper" class="player-wrapper d-none"><video id="videoElement"></video></div>
+                                <div id="embedSection" class="mt-3 d-none">
+                                    <p class="small text-muted mb-1">EMBED FRAGMENT:</p>
+                                    <div class="input-group">
+                                        <input type="text" id="embedCodeInput" class="form-control form-control-sm bg-black border-info text-info" readonly>
+                                        <button class="btn btn-sm btn-outline-info" onclick="copyEmbed()">COPY</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="passwordSection" class="section-panel mt-4 hidden">
+                        <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                            <div><h5 class="mb-1">Password Akun Saat Ini</h5><p class="small-note mb-0">Form ini khusus buat ganti password akun yang sedang login. Isi password lama dulu, lalu tentukan password baru yang lebih kuat.</p></div>
+                            <span class="small-note">Min. 10 karakter</span>
+                        </div>
+                        <div id="passwordMessage" class="alert py-2 mt-3 mb-0 panel-message" role="alert"></div>
+                        <form id="changePasswordForm" class="row g-3 mt-1">
+                            <div class="col-md-4"><label for="currentPassword" class="form-label text-muted">Password Lama</label><input id="currentPassword" type="password" class="form-control" placeholder="Masukkan password aktif akun ini" required></div>
+                            <div class="col-md-4"><label for="newPassword" class="form-label text-muted">Password Baru</label><input id="newPassword" type="password" class="form-control" placeholder="Contoh: kombinasi huruf, angka, simbol" required></div>
+                            <div class="col-md-4"><label for="confirmPassword" class="form-label text-muted">Ulangi Password Baru</label><input id="confirmPassword" type="password" class="form-control" placeholder="Biar nggak typo bro" required></div>
+                            <div class="col-12"><button class="btn btn-gaming" id="changePasswordBtn" type="submit">Update Password</button></div>
+                        </form>
+                    </section>
+
+                    <section id="usersSection" class="section-panel mt-4 hidden">
+                        <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                            <div><h5 class="mb-1">Kelola User & Akses</h5><p class="small-note mb-0">Di sini admin bisa bikin akun baru, hapus akun lama, atau reset password user. Role <code>viewer</code> cuma bisa lihat storage, stream, dan download.</p></div>
+                            <span class="small-note">Admin only</span>
+                        </div>
+                        <div id="userCreateMessage" class="alert py-2 mt-3 mb-0 panel-message" role="alert"></div>
+                        <form id="createUserForm" class="row g-3 mt-1">
+                            <div class="col-md-4"><label for="newUsername" class="form-label text-muted">Username Baru</label><input id="newUsername" class="form-control" placeholder="Format: huruf kecil, angka, titik, underscore, strip" required></div>
+                            <div class="col-md-4"><label for="newUserPassword" class="form-label text-muted">Password Awal User</label><input id="newUserPassword" type="password" class="form-control" placeholder="Nanti user bisa ganti sendiri" required></div>
+                            <div class="col-md-4"><label for="newUserRole" class="form-label text-muted">Role Akses</label><select id="newUserRole" class="form-select"><option value="viewer" selected>viewer</option><option value="admin">admin</option></select></div>
+                            <div class="col-12"><button class="btn btn-gaming" id="createUserBtn" type="submit">Tambah User</button></div>
+                        </form>
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Daftar User & Aksi</h5>
+                                <button class="btn btn-sm btn-outline-info" id="refreshUsersBtn" type="button">Refresh</button>
+                            </div>
+                            <p class="small-note mb-2">Gunakan tombol <strong>Reset Password</strong> kalau user lupa password. Gunakan <strong>Hapus</strong> kalau akun memang sudah nggak dipakai.</p>
+                            <div id="userList"><div class="small-note">Belum ada data user.</div></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CHUNK_SIZE = 1 * 1024 * 1024;
+        let allFiles = [];
+        let fpInstance = null;
+        let currentUser = null;
+
+        function escapeHtml(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function resetUploadState() {
+            document.getElementById('uploadBtn').disabled = false;
+        }
+
+        async function apiFetch(url, options = {}) {
+            const response = await fetch(url, options);
+            if (response.status === 401) {
+                window.location.href = '/login';
+                throw new Error('Session habis bray, login lagi.');
+            }
+            return response;
+        }
+
+        function setActiveSection(sectionId) {
+            document.querySelectorAll('[data-section]').forEach((button) => {
+                button.classList.toggle('active', button.dataset.section === sectionId);
+            });
+            ['storageSection', 'passwordSection', 'usersSection'].forEach((id) => {
+                document.getElementById(id).classList.toggle('hidden', id !== sectionId);
+            });
+        }
+
+        function applyRoleUI(user) {
+            const isAdmin = user.role === 'admin';
+            document.getElementById('uploadSection').classList.toggle('hidden', !isAdmin);
+            document.getElementById('uploadBtn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('progressContainer').classList.toggle('hidden', !isAdmin);
+            document.getElementById('usersTab').classList.toggle('hidden', !isAdmin);
+            if (!isAdmin && document.querySelector('[data-section].active')?.dataset.section === 'usersSection') {
+                setActiveSection('storageSection');
+            }
+        }
+
+        function showPanelMessage(elementId, message, type) {
+            const box = document.getElementById(elementId);
+            box.className = `alert alert-${type} py-2 mt-3 mb-0 panel-message`;
+            box.textContent = message;
+            box.style.display = 'block';
+        }
+
+        async function bootUser() {
+            const response = await apiFetch('/api/me');
+            const user = await response.json();
+            currentUser = user;
+            document.getElementById('userBadge').textContent = `${user.username} | ${user.role}`;
+            applyRoleUI(user);
+        }
+
+        async function startUpload() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Pilih file dulu Sat!');
+            if (!file.type.startsWith('video/')) return alert('Cuma boleh upload VIDEO bray! Format lain dilarang masuk!');
+
+            const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+            const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const statusLabel = document.getElementById('statusLabel');
+
+            progressContainer.style.display = 'block';
+            document.getElementById('uploadBtn').disabled = true;
+
+            try {
+                for (let i = 0; i < totalChunks; i++) {
+                    const chunk = file.slice(i * CHUNK_SIZE, Math.min((i + 1) * CHUNK_SIZE, file.size));
+                    const formData = new FormData();
+                    formData.append('chunk', chunk, file.name);
+                    formData.append('filename', fileName);
+                    formData.append('chunkIndex', i);
+                    formData.append('totalChunks', totalChunks);
+                    const response = await apiFetch('/upload-chunk', { method: 'POST', body: formData });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Gagal upload chunk.');
+                    const percent = Math.round(((i + 1) / totalChunks) * 100);
+                    progressBar.style.width = percent + '%';
+                    progressBar.innerText = percent + '%';
+                    statusLabel.innerText = `TRANSFERRING CHUNK [${i + 1}/${totalChunks}]`;
+                }
+                statusLabel.innerText = 'STITCHING DATA...';
+                await loadFileList();
+                statusLabel.innerText = 'UPLOAD COMPLETE';
+            } catch (error) {
+                statusLabel.innerText = 'UPLOAD FAILED';
+                alert(error.message || 'Gagal upload!');
+            } finally {
+                resetUploadState();
+            }
+        }
+
+        async function loadFileList() {
+            const res = await apiFetch('/files');
+            allFiles = await res.json();
+            renderFileList(allFiles);
+        }
+
+        function renderFileList(files) {
+            const list = document.getElementById('fileList');
+            list.innerHTML = '';
+            if (!files.length) {
+                list.innerHTML = '<li class="list-group-item text-muted text-center">No matching fragments found.</li>';
+                return;
+            }
+            files.forEach((fileName) => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2';
+                const escapedName = escapeHtml(fileName);
+                const encodedName = encodeURIComponent(fileName);
+                const isAudio = /\.(mp3|wav|ogg|m4a)$/i.test(fileName);
+                const isVideo = /\.(mp4|webm|mov|mkv|avi|flv|wmv)$/i.test(fileName);
+                let playBtn = '';
+                if (isAudio) playBtn = `<button type="button" class="badge-btn badge-play" data-play="${escapedName}" data-type="audio">STREAM</button>`;
+                if (isVideo) playBtn = `<button type="button" class="badge-btn badge-play" data-play="${escapedName}" data-type="video">WATCH</button>`;
+                const deleteAction = currentUser && currentUser.role === 'admin' ? `<button type="button" class="badge-btn badge-delete" data-delete="${escapedName}">Delete</button>` : '';
+                li.innerHTML = `<span class="text-truncate" style="max-width:40%; font-size:14px;">${escapedName}</span><div class="d-flex gap-2">${playBtn}<a href="/download/${encodedName}" class="badge-btn badge-download">Download</a>${deleteAction}</div>`;
+                list.appendChild(li);
+            });
+        }
+
+        function filterFiles() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            renderFileList(allFiles.filter((fileName) => fileName.toLowerCase().includes(query)));
+        }
+
+        async function deleteFile(filename) {
+            if (!confirm(`Hapus ${filename}? Data bakal ilang selamanya bro?`)) return;
+            try {
+                const res = await apiFetch(`/delete/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.message || 'Gagal hapus data!');
+                if (document.getElementById('playingTitle').innerText.includes(filename)) {
+                    document.getElementById('mediaPlayerContainer').style.display = 'none';
+                    document.getElementById('audioElement').pause();
+                    document.getElementById('videoElement').pause();
+                }
+                await loadFileList();
+            } catch (err) {
+                alert(err.message || 'Gagal hapus data!');
+            }
+        }
+
+        function playMedia(filename, type) {
+            const audio = document.getElementById('audioElement');
+            const videoWrapper = document.getElementById('videoWrapper');
+            const video = document.getElementById('videoElement');
+            const container = document.getElementById('mediaPlayerContainer');
+            const title = document.getElementById('playingTitle');
+            const embedSection = document.getElementById('embedSection');
+            const embedInput = document.getElementById('embedCodeInput');
+
+            audio.pause();
+            audio.classList.add('d-none');
+            videoWrapper.classList.add('d-none');
+            embedSection.classList.add('d-none');
+
+            if (fpInstance) {
+                const newVideo = video.cloneNode(true);
+                video.parentNode.replaceChild(newVideo, video);
+                fpInstance = null;
+            }
+
+            const streamUrl = `${window.location.origin}/view/${encodeURIComponent(filename)}`;
+            if (type === 'audio') {
+                audio.src = streamUrl;
+                audio.classList.remove('d-none');
+                audio.play();
+            } else {
+                videoWrapper.classList.remove('d-none');
+                const videoEl = document.getElementById('videoElement');
+                videoEl.innerHTML = `<source src="${streamUrl}" type="video/mp4">`;
+                fpInstance = fluidPlayer('videoElement', { layoutControls: { fillToContainer: true, primaryColor: '#bc13fe', playButtonShowing: true, playPauseAnimation: true, keyboardControl: true, allowDownload: true, playbackRateEnabled: true, allowTheatre: true } });
+                embedInput.value = `<iframe src="${window.location.origin}/embed/${encodeURIComponent(filename)}" width="640" height="360" frameborder="0" allowfullscreen></iframe>`;
+                embedSection.classList.remove('d-none');
+            }
+
+            title.innerText = `STREAMING: ${filename}`;
+            container.style.display = 'block';
+        }
+
+        function copyEmbed() {
+            const input = document.getElementById('embedCodeInput');
+            input.select();
+            document.execCommand('copy');
+            alert('Embed code berhasil di-copy bray! Tinggal paste di web lu.');
+        }
+
+        async function logout() {
+            try { await apiFetch('/logout', { method: 'POST' }); } catch (error) {}
+            window.location.href = '/login';
+        }
+
+        async function changePassword(event) {
+            event.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const button = document.getElementById('changePasswordBtn');
+            if (newPassword.length < 10) return showPanelMessage('passwordMessage', 'Password baru minimal 10 karakter bray.', 'danger');
+            if (newPassword !== confirmPassword) return showPanelMessage('passwordMessage', 'Konfirmasi password baru nggak sama.', 'danger');
+            button.disabled = true;
+            button.textContent = 'Updating...';
+            try {
+                const response = await apiFetch('/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword, newPassword }) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal ganti password.');
+                document.getElementById('changePasswordForm').reset();
+                showPanelMessage('passwordMessage', result.message || 'Password berhasil diganti.', 'success');
+            } catch (error) {
+                showPanelMessage('passwordMessage', error.message || 'Gagal ganti password.', 'danger');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Update Password';
+            }
+        }
+
+        function renderUsers(users) {
+            const list = document.getElementById('userList');
+            if (!users.length) {
+                list.innerHTML = '<div class="small-note">Belum ada data user.</div>';
+                return;
+            }
+            list.innerHTML = users.map((user) => {
+                const isSelf = user.username === currentUser.username;
+                const deleteButton = isSelf ? '<span class="small-note">akun aktif</span>' : `<button type="button" class="danger-link" data-delete-user="${escapeHtml(user.username)}">Hapus</button>`;
+                const resetButton = `<button type="button" class="action-link" data-open-reset="${escapeHtml(user.username)}">Reset Password</button>`;
+                return `<div class="user-row"><div><div>${escapeHtml(user.username)}</div><div class="small-note">${user.createdAt ? new Date(user.createdAt).toLocaleString() : 'No timestamp'} • role ${escapeHtml(user.role)}</div><div id="reset-box-${escapeHtml(user.username)}" class="inline-reset hidden"><div class="small-note mb-2">Atur password baru untuk user <strong>${escapeHtml(user.username)}</strong>. Setelah direset, user wajib login pakai password baru ini.</div><div class="d-flex gap-2 flex-wrap"><input type="password" class="form-control" data-reset-input="${escapeHtml(user.username)}" placeholder="Password baru user"><button type="button" class="btn btn-sm btn-outline-success" data-save-reset="${escapeHtml(user.username)}">Simpan Reset</button><button type="button" class="btn btn-sm btn-outline-secondary" data-cancel-reset="${escapeHtml(user.username)}">Batal</button></div></div></div><div class="d-flex align-items-center gap-2"><div class="role-badge">${escapeHtml(user.role)}</div>${resetButton}${deleteButton}</div></div>`;
+            }).join('');
+        }
+
+        async function loadUsers() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const response = await apiFetch('/admin/users');
+            renderUsers(await response.json());
+        }
+
+        async function createUser(event) {
+            event.preventDefault();
+            const username = document.getElementById('newUsername').value.trim().toLowerCase();
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+            const button = document.getElementById('createUserBtn');
+            if (!/^[a-z0-9._-]{3,32}$/.test(username)) return showPanelMessage('userCreateMessage', 'Username pakai huruf kecil, angka, titik, underscore, strip. Panjang 3-32.', 'danger');
+            if (password.length < 10) return showPanelMessage('userCreateMessage', 'Password awal minimal 10 karakter bray.', 'danger');
+            button.disabled = true;
+            button.textContent = 'Creating...';
+            try {
+                const response = await apiFetch('/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, role }) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal bikin user.');
+                document.getElementById('createUserForm').reset();
+                document.getElementById('newUserRole').value = 'viewer';
+                showPanelMessage('userCreateMessage', result.message || 'User berhasil dibuat.', 'success');
+                await loadUsers();
+            } catch (error) {
+                showPanelMessage('userCreateMessage', error.message || 'Gagal bikin user.', 'danger');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Tambah User';
+            }
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`Hapus user ${username}? Akun ini bakal ilang bro.`)) return;
+            try {
+                const response = await apiFetch(`/admin/users/${encodeURIComponent(username)}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal hapus user.');
+                showPanelMessage('userCreateMessage', result.message || 'User berhasil dihapus.', 'success');
+                await loadUsers();
+            } catch (error) {
+                showPanelMessage('userCreateMessage', error.message || 'Gagal hapus user.', 'danger');
+            }
+        }
+
+        function toggleResetBox(username, forceOpen = null) {
+            const target = document.getElementById(`reset-box-${username}`);
+            if (!target) return;
+            const shouldOpen = forceOpen === null ? target.classList.contains('hidden') : forceOpen;
+            document.querySelectorAll('[id^="reset-box-"]').forEach((box) => box.classList.add('hidden'));
+            if (shouldOpen) {
+                target.classList.remove('hidden');
+            }
+        }
+
+        async function resetUserPassword(username) {
+            const input = document.querySelector(`[data-reset-input="${username}"]`);
+            const newPassword = input ? input.value : '';
+
+            if (newPassword.length < 10) {
+                showPanelMessage('userCreateMessage', 'Password reset minimal 10 karakter bray.', 'danger');
+                return;
+            }
+
+            try {
+                const response = await apiFetch(`/admin/users/${encodeURIComponent(username)}/reset-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ newPassword })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal reset password user.');
+                showPanelMessage('userCreateMessage', result.message || 'Password user berhasil direset.', 'success');
+                toggleResetBox(username, false);
+            } catch (error) {
+                showPanelMessage('userCreateMessage', error.message || 'Gagal reset password user.', 'danger');
+            }
+        }
+
+        document.querySelectorAll('[data-section]').forEach((button) => {
+            button.addEventListener('click', () => {
+                if (button.id === 'usersTab' && currentUser && currentUser.role !== 'admin') return;
+                setActiveSection(button.dataset.section);
+            });
+        });
+
+        document.getElementById('fileList').addEventListener('click', (event) => {
+            const playTarget = event.target.closest('[data-play]');
+            if (playTarget) return playMedia(playTarget.dataset.play, playTarget.dataset.type);
+            const deleteTarget = event.target.closest('[data-delete]');
+            if (deleteTarget) deleteFile(deleteTarget.dataset.delete);
+        });
+
+        document.getElementById('userList').addEventListener('click', (event) => {
+            const deleteUserTarget = event.target.closest('[data-delete-user]');
+            if (deleteUserTarget) return deleteUser(deleteUserTarget.dataset.deleteUser);
+
+            const openResetTarget = event.target.closest('[data-open-reset]');
+            if (openResetTarget) return toggleResetBox(openResetTarget.dataset.openReset, true);
+
+            const saveResetTarget = event.target.closest('[data-save-reset]');
+            if (saveResetTarget) return resetUserPassword(saveResetTarget.dataset.saveReset);
+
+            const cancelResetTarget = event.target.closest('[data-cancel-reset]');
+            if (cancelResetTarget) return toggleResetBox(cancelResetTarget.dataset.cancelReset, false);
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('changePasswordForm').addEventListener('submit', changePassword);
+        document.getElementById('createUserForm').addEventListener('submit', createUser);
+        document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+
+        Promise.all([bootUser(), loadFileList()]).then(() => loadUsers()).catch((error) => {
+            console.error(error);
+        });
+    </script>
+</body>
+</html>
